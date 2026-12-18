@@ -240,3 +240,13 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent)}
   transition:transform .25s ease;max-width:90vw;text-align:center;pointer-events:none;
 }
 #toast.show{transform:translate(-50%,0)}
+
+/* Větší a vzdušnější písmo pro snazší čtení */
+html[data-readable="true"] body{letter-spacing:.02em}
+html[data-readable="true"] .task-title{font-size:19px;line-height:1.55;letter-spacing:.03em}
+html[data-readable="true"] .task-note{font-size:16px;line-height:1.6;letter-spacing:.02em}
+html[data-readable="true"] .hint{font-size:15px;line-height:1.65}
+html[data-readable="true"] .tab{font-size:16.5px}
+html[data-readable="true"] .group-title{font-size:14.5px;text-transform:none;letter-spacing:.02em}
+html[data-readable="true"] .add-form input,html[data-readable="true"] .field input,html[data-readable="true"] .field textarea{font-size:17.5px;line-height:1.5}
+html[data-readable="true"] .chip{font-size:13.5px}

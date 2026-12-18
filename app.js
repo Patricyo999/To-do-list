@@ -4,7 +4,7 @@
 
 const STORAGE_KEY = "to-do-list-pwa-v1";
 const PRESET_COLORS = ["#e07a3f", "#d94f4f", "#e8a13a", "#7fb069", "#3d9970", "#2a7fbe", "#6c5ce7", "#c65d9e", "#8a6f63", "#546e7a"];
-const DEFAULT_SETTINGS = { theme: "warm", accent: "#e07a3f", background: null };
+const DEFAULT_SETTINGS = { theme: "warm", accent: "#e07a3f", background: null, readable: false };
 const MONTHS_CS = ["leden", "únor", "březen", "duben", "květen", "červen", "červenec", "srpen", "září", "říjen", "listopad", "prosinec"];
 const DAYS_CS = ["po", "út", "st", "čt", "pá", "so", "ne"];
 
@@ -264,6 +264,7 @@ function isDarkHex(hex) {
 }
 function applyAppearance() {
   document.documentElement.dataset.theme = state.settings.theme;
+  document.documentElement.dataset.readable = state.settings.readable ? "true" : "false";
   document.documentElement.style.setProperty("--accent", state.settings.accent);
   const meta = document.querySelector('meta[name="theme-color"]');
   const customBg = state.settings.background;
@@ -1080,7 +1081,8 @@ function openSettings() {
       '<div class="btn-stack" style="margin-top:16px">' +
         '<button type="button" class="ghost-btn" id="reset-appearance">Vrátit původní vzhled</button>' +
       "</div>" +
-      '<p class="hint">Barvy jednotlivých seznamů se nastavením vzhledu nemění.</p>' +
+      '<label class="switch-row" style="margin-top:14px"><input type="checkbox" id="readable-text"' + (state.settings.readable ? " checked" : "") + '> Větší a vzdušnější písmo</label>' +
+      '<p class="hint">Větší písmo a širší rozestupy mezi písmeny a řádky pomáhají lidem, kterým se hůř čte, například s dyslexií. Barvy jednotlivých seznamů se nastavením vzhledu nemění.</p>' +
     "</div>" +
     '<div class="settings-section"><h3>Záloha dat</h3>' +
       '<div class="btn-stack">' +
@@ -1131,6 +1133,10 @@ function openSettings() {
       modal.querySelectorAll("[data-theme]").forEach((b) =>
         b.classList.toggle("selected", b.dataset.theme === state.settings.theme));
     });
+  });
+  modal.querySelector("#readable-text").addEventListener("change", (e) => {
+    state.settings.readable = e.target.checked;
+    save(); applyAppearance();
   });
   modal.querySelector("#reset-appearance").addEventListener("click", () => {
     state.settings = Object.assign({}, DEFAULT_SETTINGS);
