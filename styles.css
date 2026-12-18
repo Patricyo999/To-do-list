@@ -250,3 +250,11 @@ html[data-readable="true"] .tab{font-size:16.5px}
 html[data-readable="true"] .group-title{font-size:14.5px;text-transform:none;letter-spacing:.02em}
 html[data-readable="true"] .add-form input,html[data-readable="true"] .field input,html[data-readable="true"] .field textarea{font-size:17.5px;line-height:1.5}
 html[data-readable="true"] .chip{font-size:13.5px}
+
+/* Výrazně oddělené části nastavení */
+.settings-section h3{font-size:19px;margin:22px 0 10px}
+.settings-section:first-of-type h3{margin-top:6px}
+.settings-subcard{background:var(--surface2);border:2px solid var(--border);border-radius:16px;padding:16px}
+.settings-subcard .field-label{font-size:14px;color:var(--text)}
+.readable-row{font-size:17px;padding:10px 2px}
+.readable-row input{width:26px;height:26px}

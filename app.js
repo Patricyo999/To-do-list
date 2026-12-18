@@ -1098,7 +1098,9 @@ function openSettings() {
   ];
   const modal = openModal(
     "<h2>Nastavení</h2>" +
-    '<div class="settings-section"><h3>Vzhled</h3>' +
+    '<div class="settings-section"><h3>🎨 Barvy</h3>' +
+    '<div class="settings-subcard">' +
+      '<span class="field-label" style="margin-top:0">Základní vzhled</span>' +
       '<div class="theme-grid">' +
         themes.map((t) =>
           '<button type="button" class="theme-card theme-' + t.id + (state.settings.theme === t.id ? " selected" : "") + '" data-theme="' + t.id + '">' +
@@ -1116,9 +1118,13 @@ function openSettings() {
       '<div class="btn-stack" style="margin-top:16px">' +
         '<button type="button" class="ghost-btn" id="reset-appearance">Vrátit původní vzhled</button>' +
       "</div>" +
-      '<label class="switch-row" style="margin-top:14px"><input type="checkbox" id="readable-text"' + (state.settings.readable ? " checked" : "") + '> Větší a vzdušnější písmo</label>' +
-      '<p class="hint">Větší písmo a širší rozestupy mezi písmeny a řádky pomáhají lidem, kterým se hůř čte, například s dyslexií. Barvy jednotlivých seznamů se nastavením vzhledu nemění.</p>' +
-    "</div>" +
+      '<p class="hint">Barvy jednotlivých seznamů se nastavením barev nemění.</p>' +
+    "</div></div>" +
+    '<div class="settings-section"><h3>Aa Písmo</h3>' +
+    '<div class="settings-subcard">' +
+      '<label class="switch-row readable-row"><input type="checkbox" id="readable-text"' + (state.settings.readable ? " checked" : "") + '> Větší a vzdušnější písmo</label>' +
+      '<p class="hint" style="margin-bottom:0">Větší písmo a širší rozestupy mezi písmeny a řádky pomáhají lidem, kterým se hůř čte, například s dyslexií.</p>' +
+    "</div></div>" +
     '<div class="settings-section"><h3>Záloha dat</h3>' +
       '<div class="btn-stack">' +
         '<button type="button" class="primary-btn" id="backup-export">Stáhnout zálohu (JSON)</button>' +
