@@ -27,6 +27,7 @@ function loadState() {
       const parsed = JSON.parse(raw);
       if (parsed && Array.isArray(parsed.lists) && Array.isArray(parsed.tasks)) {
         parsed.settings = Object.assign({}, DEFAULT_SETTINGS, parsed.settings || {});
+        normalizeTasks(parsed.tasks);
         return parsed;
       }
     }
@@ -41,6 +42,18 @@ function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 function listById(id) { return state.lists.find((l) => l.id === id) || null; }
+function taskListIds(task) {
+  if (Array.isArray(task.listIds) && task.listIds.length) return task.listIds;
+  return task.listId ? [task.listId] : [];
+}
+function taskInList(task, listId) { return taskListIds(task).includes(listId); }
+function normalizeTasks(tasks) {
+  tasks.forEach((t) => {
+    t.listIds = taskListIds(t);
+    t.listId = t.listIds[0] || null;
+  });
+  return tasks;
+}
 function taskById(id) { return state.tasks.find((t) => t.id === id) || null; }
 function activeList() { return listById(state.activeListId) || state.lists[0] || null; }
 function remainingTasks() { return state.tasks.filter((t) => !t.done); }
@@ -281,7 +294,7 @@ function applyAppearance() {
 
 function sortedTasks(listId) {
   return state.tasks
-    .filter((t) => t.listId === listId)
+    .filter((t) => taskInList(t, listId))
     .sort((a, b) => (a.order || 0) - (b.order || 0));
 }
 function groupsFor(listId) {
@@ -295,13 +308,15 @@ function groupsFor(listId) {
 
 function taskRowHtml(task, opts) {
   opts = opts || {};
-  const list = listById(task.listId);
   let chips = "";
   if (task.due) {
     chips += '<span class="chip due' + (isOverdue(task) ? " overdue" : "") + '">📅 ' + esc(dueLabel(task)) + (isOverdue(task) ? " · po termínu" : "") + "</span>";
   }
-  if (opts.showList && list) {
-    chips += '<span class="chip list-chip"><span class="dot" style="background:' + esc(list.color) + '"></span>' + esc(list.name) + "</span>";
+  if (opts.showList) {
+    taskListIds(task).forEach((lid) => {
+      const list = listById(lid);
+      if (list) chips += '<span class="chip list-chip"><span class="dot" style="background:' + esc(list.color) + '"></span>' + esc(list.name) + "</span>";
+    });
   }
   return (
     '<div class="task' + (task.priority && !task.done ? " priority" : "") + (task.done ? " done" : "") +
@@ -364,7 +379,7 @@ function render() {
   html += '<nav class="tabs" aria-label="Seznamy">';
   html += '<button type="button" class="tab' + (view === "calendar" ? " active" : "") + '" id="tab-calendar" style="--tab-color:var(--accent)">📅 Kalendář</button>';
   state.lists.forEach((l) => {
-    const count = state.tasks.filter((t) => t.listId === l.id && !t.done).length;
+    const count = state.tasks.filter((t) => taskInList(t, l.id) && !t.done).length;
     const isActive = view === "list" && list && l.id === list.id;
     html += '<button type="button" class="tab' + (isActive ? " active" : "") + '" data-list-tab="' + l.id + '" style="--tab-color:' + esc(l.color) + '">' +
       '<span class="tab-handle" title="Přetáhnout seznam" aria-hidden="true">⠿</span>' +
@@ -477,7 +492,7 @@ function bindListView(list) {
     const dueVal = document.getElementById("add-due").value;
     const maxOrder = state.tasks.reduce((m, t) => Math.max(m, t.order || 0), 0);
     state.tasks.push({
-      id: uid(), listId: list.id, title: title, note: "",
+      id: uid(), listId: list.id, listIds: [list.id], title: title, note: "",
       priority: addPriority, done: false,
       due: dueVal ? new Date(dueVal).toISOString() : null,
       order: maxOrder + 1, createdAt: new Date().toISOString(), completedAt: null
@@ -490,11 +505,16 @@ function bindListView(list) {
   const clearBtn = document.getElementById("clear-done");
   if (clearBtn) {
     clearBtn.addEventListener("click", () => {
-      const n = state.tasks.filter((t) => t.listId === list.id && t.done).length;
+      const n = state.tasks.filter((t) => taskInList(t, list.id) && t.done).length;
       confirmModal("Smazat hotové úkoly?",
-        "Ze seznamu „" + list.name + "“ se trvale smaže " + n + " hotových " + pluralUkoly(n) + ".",
+        "Ze seznamu „" + list.name + "“ se odstraní " + n + " hotových " + pluralUkoly(n) + ". Úkoly, které jsou i v jiných seznamech, v nich zůstanou.",
         "Smazat hotové", () => {
-          state.tasks = state.tasks.filter((t) => !(t.listId === list.id && t.done));
+          state.tasks = state.tasks.filter((t) => {
+            if (!(taskInList(t, list.id) && t.done)) return true;
+            t.listIds = taskListIds(t).filter((lid) => lid !== list.id);
+            t.listId = t.listIds[0] || null;
+            return t.listIds.length > 0;
+          });
           save(); render(); toast("Hotové úkoly smazány.");
         }, true);
     });
@@ -512,7 +532,7 @@ function bindTaskRows(root) {
       if (view === "remaining" || view === "calendar") {
         const task = taskById(id);
         if (!task) return;
-        state.activeListId = task.listId;
+        state.activeListId = taskListIds(task)[0] || state.activeListId;
         view = "list";
         flashTaskId = id;
         save(); render();
@@ -685,7 +705,7 @@ function remainingHtml() {
   } else {
     html += '<p class="hint">Všechny nedokončené úkoly ze všech seznamů. Klepnutím na úkol přejdeš do jeho seznamu.</p>';
     state.lists.forEach((l) => {
-      const tasks = remaining.filter((t) => t.listId === l.id)
+      const tasks = remaining.filter((t) => taskInList(t, l.id))
         .sort((a, b) => (b.priority - a.priority) || ((a.order || 0) - (b.order || 0)));
       if (!tasks.length) return;
       html += '<div class="group-title"><span class="dot" style="width:11px;height:11px;border-radius:50%;background:' + esc(l.color) + '"></span>' +
@@ -823,12 +843,17 @@ function openListModal(list) {
   const delBtn = modal.querySelector("#list-delete");
   if (delBtn) {
     delBtn.addEventListener("click", () => {
-      const n = state.tasks.filter((t) => t.listId === list.id).length;
+      const n = state.tasks.filter((t) => taskInList(t, list.id)).length;
       confirmModal("Smazat seznam „" + list.name + "“?",
-        n ? "Smaže se i jeho " + n + " " + pluralUkoly(n) + ". Tuto akci nelze vrátit."
+        n ? "Úkoly jen v tomto seznamu (" + n + ") se smažou; úkoly sdílené s jinými seznamy v nich zůstanou. Tuto akci nelze vrátit."
           : "Seznam je prázdný. Tuto akci nelze vrátit.",
         "Smazat seznam", () => {
-          state.tasks = state.tasks.filter((t) => t.listId !== list.id);
+          state.tasks = state.tasks.filter((t) => {
+            if (!taskInList(t, list.id)) return true;
+            t.listIds = taskListIds(t).filter((lid) => lid !== list.id);
+            t.listId = t.listIds[0] || null;
+            return t.listIds.length > 0;
+          });
           state.lists = state.lists.filter((l) => l.id !== list.id);
           if (state.activeListId === list.id) {
             state.activeListId = state.lists.length ? state.lists[0].id : null;
@@ -849,10 +874,15 @@ function openTaskModal(task) {
     '<input type="text" class="field" id="task-title" value="' + esc(task.title) + '" autocomplete="off">' +
     '<label class="field-label" for="task-note">Poznámka</label>' +
     '<textarea class="field" id="task-note" rows="3" placeholder="Volitelná poznámka…">' + esc(task.note || "") + "</textarea>" +
-    '<label class="field-label" for="task-list">Seznam</label>' +
-    '<select class="field" id="task-list">' +
-      state.lists.map((l) => '<option value="' + l.id + '"' + (l.id === task.listId ? " selected" : "") + ">" + esc(l.name) + "</option>").join("") +
-    "</select>" +
+    '<span class="field-label">Seznamy, ve kterých úkol je</span>' +
+    '<div id="task-lists">' +
+      state.lists.map((l) =>
+        '<label class="check-row"><input type="checkbox" data-task-list="' + l.id + '"' + (taskInList(task, l.id) ? " checked" : "") + ">" +
+        '<span class="dot" style="width:12px;height:12px;border-radius:50%;flex:none;background:' + esc(l.color) + '"></span>' +
+        '<span class="grow"><span class="t">' + esc(l.name) + "</span></span></label>"
+      ).join("") +
+    "</div>" +
+    '<p class="hint">Zaškrtni všechny seznamy, ve kterých má úkol být. Je to pořád jeden úkol – odškrtnutí, priorita i úpravy se projeví ve všech jeho seznamech.</p>' +
     '<label class="field-label" for="task-due">Datum a čas (volitelné)</label>' +
     '<div style="display:flex;gap:8px;align-items:center">' +
       '<input type="datetime-local" id="task-due" value="' + toLocalInputValue(task.due) + '">' +
@@ -878,7 +908,10 @@ function openTaskModal(task) {
     const dueVal = modal.querySelector("#task-due").value;
     task.title = title;
     task.note = modal.querySelector("#task-note").value.trim();
-    task.listId = modal.querySelector("#task-list").value;
+    const selectedLists = Array.from(modal.querySelectorAll("[data-task-list]:checked")).map((el) => el.dataset.taskList);
+    if (!selectedLists.length) { toast("Vyber aspoň jeden seznam."); return; }
+    task.listIds = selectedLists;
+    task.listId = selectedLists[0];
     task.due = dueVal ? new Date(dueVal).toISOString() : null;
     task.priority = modal.querySelector("#task-priority").checked;
     const done = modal.querySelector("#task-done").checked;
@@ -910,7 +943,8 @@ function buildIcs(tasks, durationMin, reminder) {
   tasks.forEach((t) => {
     const start = new Date(t.due);
     const end = new Date(start.getTime() + durationMin * 60000);
-    const list = listById(t.listId);
+    const listNames = taskListIds(t).map((lid) => { const l = listById(lid); return l ? l.name : null; }).filter(Boolean);
+    const list = listNames.length ? { name: listNames.join(", ") } : null;
     lines.push("BEGIN:VEVENT");
     lines.push("UID:" + t.id + "@to-do-list-pwa");
     lines.push("DTSTAMP:" + icsLocalDate(new Date()));
@@ -953,7 +987,8 @@ function openIcsExport() {
     "</div>" +
     '<div id="ics-list">' +
       tasks.map((t) => {
-        const l = listById(t.listId);
+        const lNames = taskListIds(t).map((lid) => { const x = listById(lid); return x ? x.name : null; }).filter(Boolean);
+        const l = lNames.length ? { name: lNames.join(", ") } : null;
         return '<label class="check-row"><input type="checkbox" data-ics-task="' + t.id + '"' + (t.done ? "" : " checked") + ">" +
           '<span class="grow"><span class="t">' + esc(t.title) + (t.done ? " (hotovo)" : "") + "</span>" +
           '<div class="s">📅 ' + esc(dueLabel(t)) + (l ? " · " + esc(l.name) : "") + "</div></span></label>";
@@ -1042,7 +1077,7 @@ function importBackupFile(file) {
       "Obnovit zálohu", () => {
         state = {
           lists: data.lists,
-          tasks: data.tasks,
+          tasks: normalizeTasks(data.tasks),
           settings: Object.assign({}, DEFAULT_SETTINGS, data.settings || {}),
           activeListId: data.activeListId || (data.lists[0] && data.lists[0].id) || null
         };
