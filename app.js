@@ -4,7 +4,7 @@
 
 const STORAGE_KEY = "to-do-list-pwa-v1";
 const PRESET_COLORS = ["#e07a3f", "#d94f4f", "#e8a13a", "#7fb069", "#3d9970", "#2a7fbe", "#6c5ce7", "#c65d9e", "#8a6f63", "#546e7a"];
-const DEFAULT_SETTINGS = { theme: "warm", accent: "#e07a3f", background: null, readable: false };
+const DEFAULT_SETTINGS = { theme: "warm", accent: "#e07a3f", background: null, readable: false, font: "system" };
 const MONTHS_CS = ["leden", "únor", "březen", "duben", "květen", "červen", "červenec", "srpen", "září", "říjen", "listopad", "prosinec"];
 const DAYS_CS = ["po", "út", "st", "čt", "pá", "so", "ne"];
 
@@ -262,6 +262,18 @@ function confirmModal(title, text, confirmLabel, onConfirm, danger) {
 }
 
 /* ---------- Vykreslení ---------- */
+const FONTS = [
+  { id: "system", name: "Systémové", group: "sans", stack: '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif' },
+  { id: "helvetica", name: "Helvetica", group: "sans", stack: '"Helvetica Neue",Helvetica,Arial,sans-serif' },
+  { id: "arial", name: "Arial", group: "sans", stack: 'Arial,"Helvetica Neue",sans-serif' },
+  { id: "verdana", name: "Verdana", group: "sans", stack: 'Verdana,Geneva,"DejaVu Sans",sans-serif' },
+  { id: "trebuchet", name: "Trebuchet", group: "sans", stack: '"Trebuchet MS","Segoe UI",sans-serif' },
+  { id: "georgia", name: "Georgia", group: "serif", stack: 'Georgia,"Times New Roman",serif' },
+  { id: "times", name: "Times", group: "serif", stack: '"Times New Roman",Times,serif' },
+  { id: "palatino", name: "Palatino", group: "serif", stack: 'Palatino,"Palatino Linotype","Book Antiqua",serif' },
+  { id: "baskerville", name: "Baskerville", group: "serif", stack: 'Baskerville,"Baskerville Old Face",Georgia,serif' },
+  { id: "didot", name: "Didot", group: "serif", stack: 'Didot,"Bodoni MT","Playfair Display",serif' }
+];
 const THEME_BG = { warm: "#f7e8d5", light: "#eceef2", dark: "#1e2026", cold: "#d9e9f4" };
 function shadeHex(hex, percent) {
   const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ""));
@@ -281,6 +293,8 @@ function isDarkHex(hex) {
 function applyAppearance() {
   document.documentElement.dataset.theme = state.settings.theme;
   document.documentElement.dataset.readable = state.settings.readable ? "true" : "false";
+  const font = FONTS.find((f) => f.id === state.settings.font) || FONTS[0];
+  document.documentElement.style.setProperty("--font-family", font.stack);
   document.documentElement.style.setProperty("--accent", state.settings.accent);
   const meta = document.querySelector('meta[name="theme-color"]');
   const customBg = state.settings.background;
@@ -1096,6 +1110,11 @@ function openSettings() {
     { id: "dark", name: "Tmavý" },
     { id: "cold", name: "Studený" }
   ];
+  function fontCard(f) {
+    return '<button type="button" class="font-card' + (state.settings.font === f.id ? " selected" : "") + '" data-font="' + f.id + '" style="font-family:' + esc(f.stack) + '">' +
+      '<span class="font-name">' + f.name + "</span>" +
+      '<span class="font-sample">Vynést koš 123</span></button>';
+  }
   const modal = openModal(
     "<h2>Nastavení</h2>" +
     '<div class="settings-section"><h3>🎨 Barvy</h3>' +
@@ -1120,8 +1139,18 @@ function openSettings() {
       "</div>" +
       '<p class="hint">Barvy jednotlivých seznamů se nastavením barev nemění.</p>' +
     "</div></div>" +
-    '<div class="settings-section"><h3>Aa Písmo</h3>' +
+    '<div class="settings-section"><h3>Písmo</h3>' +
     '<div class="settings-subcard">' +
+      '<span class="field-label" style="margin-top:0">Bezpatkové</span>' +
+      '<p class="hint" style="margin-top:0">Jednodušší tvary písmen, obvykle se čtou snáz i lidem s dyslexií.</p>' +
+      '<div class="font-grid">' +
+        FONTS.filter((f) => f.group === "sans").map(fontCard).join("") +
+      "</div>" +
+      '<span class="field-label">Patkové</span>' +
+      '<p class="hint" style="margin-top:0">Klasický vzhled jako v knihách, pro někoho hůř čitelné.</p>' +
+      '<div class="font-grid">' +
+        FONTS.filter((f) => f.group === "serif").map(fontCard).join("") +
+      "</div>" +
       '<label class="switch-row readable-row"><input type="checkbox" id="readable-text"' + (state.settings.readable ? " checked" : "") + '> Větší a vzdušnější písmo</label>' +
       '<p class="hint" style="margin-bottom:0">Větší písmo a širší rozestupy mezi písmeny a řádky pomáhají lidem, kterým se hůř čte, například s dyslexií.</p>' +
     "</div></div>" +
@@ -1173,6 +1202,14 @@ function openSettings() {
       save(); applyAppearance();
       modal.querySelectorAll("[data-theme]").forEach((b) =>
         b.classList.toggle("selected", b.dataset.theme === state.settings.theme));
+    });
+  });
+  modal.querySelectorAll("[data-font]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.settings.font = btn.dataset.font;
+      save(); applyAppearance();
+      modal.querySelectorAll("[data-font]").forEach((b) =>
+        b.classList.toggle("selected", b.dataset.font === state.settings.font));
     });
   });
   modal.querySelector("#readable-text").addEventListener("change", (e) => {
