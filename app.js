@@ -1110,10 +1110,20 @@ function openSettings() {
     { id: "dark", name: "Tmavý" },
     { id: "cold", name: "Studený" }
   ];
+  const FONT_SAMPLES = [
+    "Odpočívej 123",       // neděle
+    "Buď dobrý 123",       // pondělí
+    "Usměj se 123",        // úterý
+    "Máš na to 123",       // středa
+    "Buď laskavý 123",     // čtvrtek
+    "Dýchej zhluboka 123", // pátek
+    "Věř si 123"           // sobota
+  ];
+  const fontSample = FONT_SAMPLES[new Date().getDay()];
   function fontCard(f) {
     return '<button type="button" class="font-card' + (state.settings.font === f.id ? " selected" : "") + '" data-font="' + f.id + '" style="font-family:' + esc(f.stack) + '">' +
       '<span class="font-name">' + f.name + "</span>" +
-      '<span class="font-sample">Buď dobrý 123</span></button>';
+      '<span class="font-sample">' + fontSample + "</span></button>";
   }
   const modal = openModal(
     "<h2>Nastavení</h2>" +
