@@ -1,12 +1,12 @@
 "use strict";
 /* Service worker: ukládá pouze soubory aplikace, aby fungovala offline.
    Data úkolů jsou v localStorage a sem se nedostanou. */
-const CACHE = "to-do-list-pwa-v2";
+const CACHE = "to-do-list-pwa-v3";
 const SHELL = [
   ".",
   "index.html",
-  "styles.css",
-  "app.js",
+  "styles.css?v=3",
+  "app.js?v=3",
   "manifest.webmanifest",
   "icons/icon.svg"
 ];
