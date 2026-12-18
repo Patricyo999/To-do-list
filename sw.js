@@ -1,13 +1,18 @@
 "use strict";
 /* Service worker: ukládá pouze soubory aplikace, aby fungovala offline.
    Data úkolů jsou v localStorage a sem se nedostanou. */
-const CACHE = "to-do-list-pwa-v1";
+const CACHE = "to-do-list-pwa-v2";
 const SHELL = [
   ".",
   "index.html",
   "styles.css",
   "app.js",
   "manifest.webmanifest",
+  "icons/icon.svg"
+];
+/* PNG ikony jsou volitelné: dokud v repozitáři chybí, nesmí jejich
+   absence shodit instalaci service workeru a tím i offline režim. */
+const OPTIONAL = [
   "icons/icon-192.png",
   "icons/icon-512.png",
   "icons/icon-maskable-512.png",
@@ -16,7 +21,10 @@ const SHELL = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting())
+    caches.open(CACHE).then(async (cache) => {
+      await cache.addAll(SHELL);
+      await Promise.allSettled(OPTIONAL.map((url) => cache.add(url)));
+    }).then(() => self.skipWaiting())
   );
 });
 
