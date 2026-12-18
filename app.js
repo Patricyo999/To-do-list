@@ -15,6 +15,7 @@ let calSelectedDay = dayKey(new Date());
 let flashTaskId = null;
 let addPriority = false;
 let addDueOpen = false;
+let suppressListClickUntil = 0;
 
 function uid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
@@ -341,6 +342,7 @@ function render() {
     const count = state.tasks.filter((t) => t.listId === l.id && !t.done).length;
     const isActive = view === "list" && list && l.id === list.id;
     html += '<button type="button" class="tab' + (isActive ? " active" : "") + '" data-list-tab="' + l.id + '" style="--tab-color:' + esc(l.color) + '">' +
+      '<span class="tab-handle" title="Přetáhnout seznam" aria-hidden="true">⠿</span>' +
       '<span class="dot" style="background:' + (isActive ? "#fff" : esc(l.color)) + '"></span>' + esc(l.name) +
       (count ? '<span class="count">' + count + "</span>" : "") + "</button>";
   });
@@ -357,10 +359,13 @@ function render() {
   document.getElementById("tab-add").addEventListener("click", () => openListModal(null));
   app.querySelectorAll("[data-list-tab]").forEach((btn) => {
     btn.addEventListener("click", () => {
+      if (Date.now() < suppressListClickUntil) return;
       state.activeListId = btn.dataset.listTab;
       view = "list";
       save(); render();
     });
+    const handle = btn.querySelector(".tab-handle");
+    if (handle) attachListDrag(handle, btn);
   });
   if (view === "calendar") bindCalendar();
   else if (view === "remaining") bindRemaining();
@@ -385,7 +390,7 @@ function listHtml(list) {
   html += '<div class="list-head"><span class="dot" style="background:' + esc(list.color) + '"></span>' +
     "<h2>" + esc(list.name) + "</h2>" +
     '<button type="button" class="small-btn" id="edit-list">Upravit seznam</button></div>';
-  html += '<p class="hint">Dvojitým klepnutím úkol odškrtneš, hvězdička ho pošle nahoru mezi prioritní a za tečkovaný úchyt ho přetáhneš, kam chceš.</p>';
+  html += '<p class="hint">Dvojitým klepnutím úkol odškrtneš, hvězdička ho pošle nahoru mezi prioritní a za tečkovaný úchyt ho přetáhneš, kam chceš. Stejně přetáhneš i seznamy na horní liště.</p>';
 
   html += '<form class="add-form" id="add-form">' +
     '<input type="text" id="add-title" placeholder="Nový úkol…" autocomplete="off" enterkeyhint="done">' +
@@ -575,6 +580,69 @@ function attachDrag(handle, row) {
         save();
       }
       render();
+    }
+    handle.addEventListener("pointermove", onMove);
+    handle.addEventListener("pointerup", onUp);
+    handle.addEventListener("pointercancel", onUp);
+  });
+}
+
+function attachListDrag(handle, btn) {
+  handle.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const container = btn.parentElement;
+    if (!container) return;
+    const startX = e.clientX;
+    const btnRect = btn.getBoundingClientRect();
+    const offsetX = startX - btnRect.left;
+    let moved = false;
+    btn.classList.add("dragging");
+    handle.setPointerCapture(e.pointerId);
+
+    function onMove(ev) {
+      const dx = ev.clientX - startX;
+      if (Math.abs(dx) > 4) moved = true;
+      btn.style.transform = "translateX(" + dx + "px)";
+      // automatické posouvání lišty u okrajů
+      const cRect = container.getBoundingClientRect();
+      if (ev.clientX < cRect.left + 40) container.scrollLeft -= 10;
+      else if (ev.clientX > cRect.right - 40) container.scrollLeft += 10;
+      const siblings = Array.from(container.querySelectorAll("[data-list-tab]:not(.dragging)"));
+      const centerX = ev.clientX - offsetX + btnRect.width / 2;
+      let placed = false;
+      for (const sib of siblings) {
+        const r = sib.getBoundingClientRect();
+        if (centerX < r.left + r.width / 2) {
+          if (sib !== btn.nextElementSibling) container.insertBefore(btn, sib);
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) {
+        const addBtn = container.querySelector("#tab-add");
+        if (addBtn) container.insertBefore(btn, addBtn);
+        else container.appendChild(btn);
+      }
+      // po přesunu v DOM přepočítat posun, aby tlačítko zůstalo pod prstem
+      const newRect = btn.getBoundingClientRect();
+      const current = parseFloat((btn.style.transform.match(/-?[\d.]+/) || [0])[0]);
+      const adjust = (ev.clientX - offsetX) - (newRect.left - current);
+      btn.style.transform = "translateX(" + adjust + "px)";
+    }
+    function onUp() {
+      handle.removeEventListener("pointermove", onMove);
+      handle.removeEventListener("pointerup", onUp);
+      handle.removeEventListener("pointercancel", onUp);
+      btn.classList.remove("dragging");
+      btn.style.transform = "";
+      if (moved) {
+        suppressListClickUntil = Date.now() + 350;
+        const ids = Array.from(container.querySelectorAll("[data-list-tab]")).map((el) => el.dataset.listTab);
+        state.lists.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+        save();
+        render();
+      }
     }
     handle.addEventListener("pointermove", onMove);
     handle.addEventListener("pointerup", onUp);

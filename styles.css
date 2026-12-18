@@ -51,6 +51,10 @@ header.top h1{font-size:26px;margin:0;flex:1;letter-spacing:-.02em}
 .tab.active{background:var(--tab-color,var(--accent));border-color:transparent;color:#fff}
 .tab.active .count{color:rgba(255,255,255,.85)}
 .tab.add{border-style:dashed;color:var(--muted)}
+.tab-handle{flex:none;margin:-4px -3px -4px -7px;padding:4px 3px;color:var(--muted);font-size:13px;letter-spacing:1px;cursor:grab;touch-action:none;border-radius:8px}
+.tab-handle:active{cursor:grabbing}
+.tab.active .tab-handle{color:rgba(255,255,255,.85)}
+.tab.dragging{opacity:.92;box-shadow:var(--shadow);position:relative;z-index:5;border-color:var(--accent)}
 
 /* Cards & groups */
 .card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:16px}
