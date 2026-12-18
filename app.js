@@ -1113,7 +1113,7 @@ function openSettings() {
   function fontCard(f) {
     return '<button type="button" class="font-card' + (state.settings.font === f.id ? " selected" : "") + '" data-font="' + f.id + '" style="font-family:' + esc(f.stack) + '">' +
       '<span class="font-name">' + f.name + "</span>" +
-      '<span class="font-sample">Vynést koš 123</span></button>';
+      '<span class="font-sample">Buď dobrý 123</span></button>';
   }
   const modal = openModal(
     "<h2>Nastavení</h2>" +
