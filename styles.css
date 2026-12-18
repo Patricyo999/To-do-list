@@ -265,3 +265,8 @@ html[data-readable="true"] .chip{font-size:13.5px}
 .font-card.selected{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
 .font-name{font-weight:700;font-size:15px}
 .font-sample{color:var(--muted);font-size:14px}
+
+.sample-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.sample-row span{flex:none;width:74px;font-weight:600;font-size:14.5px}
+.sample-row input{flex:1;min-width:0;padding:10px 12px;border:1.5px solid var(--border);border-radius:11px;background:var(--surface);font-size:15px;outline:none}
+.sample-row input:focus{border-color:var(--accent)}

@@ -4,7 +4,7 @@
 
 const STORAGE_KEY = "to-do-list-pwa-v1";
 const PRESET_COLORS = ["#e07a3f", "#d94f4f", "#e8a13a", "#7fb069", "#3d9970", "#2a7fbe", "#6c5ce7", "#c65d9e", "#8a6f63", "#546e7a"];
-const DEFAULT_SETTINGS = { theme: "warm", accent: "#e07a3f", background: null, readable: false, font: "system" };
+const DEFAULT_SETTINGS = { theme: "warm", accent: "#e07a3f", background: null, readable: false, font: "system", fontSamples: null };
 const MONTHS_CS = ["leden", "únor", "březen", "duben", "květen", "červen", "červenec", "srpen", "září", "říjen", "listopad", "prosinec"];
 const DAYS_CS = ["po", "út", "st", "čt", "pá", "so", "ne"];
 
@@ -1119,7 +1119,9 @@ function openSettings() {
     "Dýchej zhluboka 123", // pátek
     "Věř si 123"           // sobota
   ];
-  const fontSample = FONT_SAMPLES[new Date().getDay()];
+  const customSamples = Array.isArray(state.settings.fontSamples) ? state.settings.fontSamples : [];
+  const sampleForDay = (d) => (customSamples[d] && customSamples[d].trim()) || FONT_SAMPLES[d];
+  const fontSample = sampleForDay(new Date().getDay());
   function fontCard(f) {
     return '<button type="button" class="font-card' + (state.settings.font === f.id ? " selected" : "") + '" data-font="' + f.id + '" style="font-family:' + esc(f.stack) + '">' +
       '<span class="font-name">' + f.name + "</span>" +
@@ -1161,6 +1163,13 @@ function openSettings() {
       '<div class="font-grid">' +
         FONTS.filter((f) => f.group === "serif").map(fontCard).join("") +
       "</div>" +
+      '<span class="field-label">Ukázka pro každý den</span>' +
+      '<p class="hint" style="margin-top:0">Napiš si vlastní ukázku pro každý den v týdnu. Prázdné pole znamená původní ukázku.</p>' +
+      [1,2,3,4,5,6,0].map((d) => {
+        const dayNames = ["Neděle","Pondělí","Úterý","Středa","Čtvrtek","Pátek","Sobota"];
+        return '<label class="sample-row"><span>' + dayNames[d] + '</span>' +
+          '<input type="text" data-font-sample="' + d + '" value="' + esc(customSamples[d] || "") + '" placeholder="' + esc(FONT_SAMPLES[d]) + '" autocomplete="off"></label>';
+      }).join("") +
       '<label class="switch-row readable-row"><input type="checkbox" id="readable-text"' + (state.settings.readable ? " checked" : "") + '> Větší a vzdušnější písmo</label>' +
       '<p class="hint" style="margin-bottom:0">Větší písmo a širší rozestupy mezi písmeny a řádky pomáhají lidem, kterým se hůř čte, například s dyslexií.</p>' +
     "</div></div>" +
@@ -1220,6 +1229,18 @@ function openSettings() {
       save(); applyAppearance();
       modal.querySelectorAll("[data-font]").forEach((b) =>
         b.classList.toggle("selected", b.dataset.font === state.settings.font));
+    });
+  });
+  modal.querySelectorAll("[data-font-sample]").forEach((input) => {
+    input.addEventListener("input", () => {
+      const arr = Array.isArray(state.settings.fontSamples) ? state.settings.fontSamples.slice() : [];
+      arr[Number(input.dataset.fontSample)] = input.value;
+      state.settings.fontSamples = arr;
+      save();
+      if (Number(input.dataset.fontSample) === new Date().getDay()) {
+        const text = input.value.trim() || FONT_SAMPLES[new Date().getDay()];
+        modal.querySelectorAll(".font-sample").forEach((el) => { el.textContent = text; });
+      }
     });
   });
   modal.querySelector("#readable-text").addEventListener("change", (e) => {
