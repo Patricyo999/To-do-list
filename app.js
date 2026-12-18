@@ -4,7 +4,7 @@
 
 const STORAGE_KEY = "to-do-list-pwa-v1";
 const PRESET_COLORS = ["#e07a3f", "#d94f4f", "#e8a13a", "#7fb069", "#3d9970", "#2a7fbe", "#6c5ce7", "#c65d9e", "#8a6f63", "#546e7a"];
-const DEFAULT_SETTINGS = { theme: "warm", accent: "#e07a3f" };
+const DEFAULT_SETTINGS = { theme: "warm", accent: "#e07a3f", background: null };
 const MONTHS_CS = ["leden", "únor", "březen", "duben", "květen", "červen", "červenec", "srpen", "září", "říjen", "listopad", "prosinec"];
 const DAYS_CS = ["po", "út", "st", "čt", "pá", "so", "ne"];
 
@@ -246,12 +246,36 @@ function confirmModal(title, text, confirmLabel, onConfirm, danger) {
 }
 
 /* ---------- Vykreslení ---------- */
+const THEME_BG = { warm: "#f7e8d5", light: "#eceef2", dark: "#1e2026", cold: "#d9e9f4" };
+function shadeHex(hex, percent) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ""));
+  if (!m) return hex;
+  const n = parseInt(m[1], 16);
+  const mix = (c) => Math.max(0, Math.min(255, Math.round(c + (percent < 0 ? c : 255 - c) * percent)));
+  const r = mix((n >> 16) & 255), g = mix((n >> 8) & 255), b = mix(n & 255);
+  return "#" + [r, g, b].map((c) => c.toString(16).padStart(2, "0")).join("");
+}
+function isDarkHex(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ""));
+  if (!m) return false;
+  const n = parseInt(m[1], 16);
+  const lum = 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
+  return lum < 128;
+}
 function applyAppearance() {
   document.documentElement.dataset.theme = state.settings.theme;
   document.documentElement.style.setProperty("--accent", state.settings.accent);
   const meta = document.querySelector('meta[name="theme-color"]');
-  const bg = { warm: "#f7e8d5", light: "#eceef2", dark: "#1e2026", cold: "#d9e9f4" }[state.settings.theme] || "#f7e8d5";
-  if (meta) meta.setAttribute("content", bg);
+  const customBg = state.settings.background;
+  if (customBg) {
+    document.documentElement.style.setProperty("--bg", customBg);
+    document.documentElement.style.setProperty("--bg2", shadeHex(customBg, isDarkHex(customBg) ? 0.10 : -0.08));
+    if (meta) meta.setAttribute("content", customBg);
+  } else {
+    document.documentElement.style.removeProperty("--bg");
+    document.documentElement.style.removeProperty("--bg2");
+    if (meta) meta.setAttribute("content", THEME_BG[state.settings.theme] || "#f7e8d5");
+  }
 }
 
 function sortedTasks(listId) {
@@ -1046,8 +1070,13 @@ function openSettings() {
             '<div class="name">' + t.name + "</div></button>"
         ).join("") +
       "</div>" +
-      '<span class="field-label">Zbarvení aplikace</span>' +
+      '<span class="field-label">Barva tlačítek a zvýraznění</span>' +
       '<div id="accent-color"></div>' +
+      '<span class="field-label">Barva pozadí</span>' +
+      '<div id="background-color"></div>' +
+      '<div class="btn-stack" style="margin-top:10px">' +
+        '<button type="button" class="ghost-btn" id="background-theme">Pozadí podle zvoleného vzhledu</button>' +
+      "</div>" +
       '<div class="btn-stack" style="margin-top:16px">' +
         '<button type="button" class="ghost-btn" id="reset-appearance">Vrátit původní vzhled</button>' +
       "</div>" +
@@ -1078,6 +1107,23 @@ function openSettings() {
     state.settings.accent = picker.getColor();
     save(); applyAppearance();
   }
+  const bgPicker = buildColorPicker(
+    modal.querySelector("#background-color"),
+    state.settings.background || THEME_BG[state.settings.theme] || "#f7e8d5"
+  );
+  const bgBox = modal.querySelector("#background-color");
+  bgBox.addEventListener("pointerup", applyBackground);
+  bgBox.addEventListener("input", applyBackground);
+  bgBox.addEventListener("click", () => setTimeout(applyBackground, 0));
+  function applyBackground() {
+    state.settings.background = bgPicker.getColor();
+    save(); applyAppearance();
+  }
+  modal.querySelector("#background-theme").addEventListener("click", () => {
+    state.settings.background = null;
+    save(); applyAppearance();
+    toast("Pozadí je zpět podle zvoleného vzhledu.");
+  });
   modal.querySelectorAll("[data-theme]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.settings.theme = btn.dataset.theme;
