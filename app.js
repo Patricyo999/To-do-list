@@ -1152,7 +1152,7 @@ function openSettings() {
   }
   const modal = openModal(
     '<div class="modal-head"><h2>Nastavení</h2>' +
-    '<button type="button" class="icon-btn" id="settings-toggle" aria-label="Zavřít nastavení" title="Zavřít nastavení">⚙️</button></div>' +
+    '<button type="button" class="icon-btn" id="settings-toggle" aria-label="Zavřít nastavení" title="Zavřít nastavení">✕</button></div>' +
     '<div class="settings-section"><h3>🎨 Barvy</h3>' +
     '<div class="settings-subcard">' +
       '<span class="field-label" style="margin-top:0">Základní vzhled</span>' +

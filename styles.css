@@ -403,10 +403,6 @@ html[data-theme="pipboy"] body::before{
   background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px);
 }
 html[data-theme="pipboy"] .task-title{font-size:17.5px;line-height:1.45}
-html[data-theme="pipboy"] .dot{background:#33ff66 !important}
-html[data-theme="pipboy"] .tab{--tab-color:#33ff66 !important;color:#b3ffc0}
-html[data-theme="pipboy"] .tab.active{background:#33ff66;color:#061206}
-html[data-theme="pipboy"] .tab.active .count{color:#061206}
 html[data-theme="pipboy"] .star-btn.on{color:#33ff66}
 html[data-theme="pipboy"] .checkbox{border-color:#33ff66}
 html[data-theme="pipboy"] .task.done .checkbox{background:#33ff66;color:#061206}
@@ -424,7 +420,6 @@ html[data-theme="pipboy"] .toggle-btn.on{background:#33ff66;color:#061206}
 html[data-theme="pipboy"] input,html[data-theme="pipboy"] textarea,html[data-theme="pipboy"] select{
   background:#0a2410;color:#b3ffc0;border-color:#2b8a3e;accent-color:#33ff66;
 }
-html[data-theme="pipboy"] .cal-dots i,html[data-theme="pipboy"] .cal-day .dots i{background:#33ff66 !important}
 html[data-theme="pipboy"] .preset{background:#123d18 !important;border-color:#2b8a3e}
 html[data-theme="pipboy"] .preset.selected{border-color:#33ff66}
 html[data-theme="pipboy"] .icon-btn,html[data-theme="pipboy"] .edit-btn,
@@ -435,3 +430,8 @@ html[data-theme="pipboy"] .toast,html[data-theme="pipboy"] #toast{background:#33
 
 .modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .modal-head h2{margin:0}
+
+/* Pip-Boy: barvy seznamů zůstávají odlišené jako u ostatních vzhledů */
+html[data-theme="pipboy"] .tab{color:#b3ffc0}
+html[data-theme="pipboy"] .tab.active{background:var(--tab-color);color:#fff}
+html[data-theme="pipboy"] .tab.active .count{color:rgba(255,255,255,.85)}
