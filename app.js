@@ -1119,9 +1119,7 @@ function openSettings() {
     "Já se vrátím 123",                    // pátek
     "Následuj bílého králíka 123"          // sobota
   ];
-  const customSamples = Array.isArray(state.settings.fontSamples) ? state.settings.fontSamples : [];
-  const sampleForDay = (d) => (customSamples[d] && customSamples[d].trim()) || FONT_SAMPLES[d];
-  const fontSample = sampleForDay(new Date().getDay());
+  const fontSample = FONT_SAMPLES[new Date().getDay()];
   function fontCard(f) {
     return '<button type="button" class="font-card' + (state.settings.font === f.id ? " selected" : "") + '" data-font="' + f.id + '" style="font-family:' + esc(f.stack) + '">' +
       '<span class="font-name">' + f.name + "</span>" +
@@ -1165,13 +1163,6 @@ function openSettings() {
       '<div class="font-grid">' +
         FONTS.filter((f) => f.group === "serif").map(fontCard).join("") +
       "</div>" +
-      '<span class="field-label">Ukázka pro každý den</span>' +
-      '<p class="hint" style="margin-top:0">Napiš si vlastní ukázku pro každý den v týdnu. Prázdné pole znamená původní ukázku.</p>' +
-      [1,2,3,4,5,6,0].map((d) => {
-        const dayNames = ["Neděle","Pondělí","Úterý","Středa","Čtvrtek","Pátek","Sobota"];
-        return '<label class="sample-row"><span>' + dayNames[d] + '</span>' +
-          '<input type="text" data-font-sample="' + d + '" value="' + esc(customSamples[d] || "") + '" placeholder="' + esc(FONT_SAMPLES[d]) + '" autocomplete="off"></label>';
-      }).join("") +
     "</div></div>" +
     '<div class="settings-section"><h3>Záloha dat</h3>' +
       '<div class="btn-stack">' +
@@ -1229,18 +1220,6 @@ function openSettings() {
       save(); applyAppearance();
       modal.querySelectorAll("[data-font]").forEach((b) =>
         b.classList.toggle("selected", b.dataset.font === state.settings.font));
-    });
-  });
-  modal.querySelectorAll("[data-font-sample]").forEach((input) => {
-    input.addEventListener("input", () => {
-      const arr = Array.isArray(state.settings.fontSamples) ? state.settings.fontSamples.slice() : [];
-      arr[Number(input.dataset.fontSample)] = input.value;
-      state.settings.fontSamples = arr;
-      save();
-      if (Number(input.dataset.fontSample) === new Date().getDay()) {
-        const text = input.value.trim() || FONT_SAMPLES[new Date().getDay()];
-        modal.querySelectorAll(".font-sample").forEach((el) => { el.textContent = text; });
-      }
     });
   });
   modal.querySelector("#readable-text").addEventListener("change", (e) => {
