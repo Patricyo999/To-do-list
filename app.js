@@ -1151,7 +1151,8 @@ function openSettings() {
       '<span class="font-sample">' + fontSample + "</span></button>";
   }
   const modal = openModal(
-    "<h2>Nastavení</h2>" +
+    '<div class="modal-head"><h2>Nastavení</h2>' +
+    '<button type="button" class="icon-btn" id="settings-toggle" aria-label="Zavřít nastavení" title="Zavřít nastavení">⚙️</button></div>' +
     '<div class="settings-section"><h3>🎨 Barvy</h3>' +
     '<div class="settings-subcard">' +
       '<span class="field-label" style="margin-top:0">Základní vzhled</span>' +
@@ -1305,6 +1306,7 @@ function openSettings() {
   fileInput.addEventListener("change", () => {
     if (fileInput.files && fileInput.files[0]) importBackupFile(fileInput.files[0]);
   });
+  modal.querySelector("#settings-toggle").addEventListener("click", () => { closeModal(); render(); });
   modal.querySelector("#settings-close").addEventListener("click", () => { closeModal(); render(); });
 }
 

@@ -432,3 +432,6 @@ html[data-theme="pipboy"] .toggle-btn.cal{
   filter:grayscale(1) sepia(1) hue-rotate(72deg) saturate(3.2) brightness(1.15);
 }
 html[data-theme="pipboy"] .toast,html[data-theme="pipboy"] #toast{background:#33ff66;color:#061206}
+
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.modal-head h2{margin:0}
