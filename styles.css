@@ -330,3 +330,61 @@ html[data-theme="stredozem"] .task.done .checkbox{
 .theme-stredozem .preview b{border-color:#9a6b12;color:#9a6b12;border-radius:50%}
 
 .star-svg{width:20px;height:20px;vertical-align:-4px;flex:none}
+
+/* Středozem: pergamen položený na dřevěném stole */
+html[data-theme="stredozem"] body{
+  background:
+    repeating-linear-gradient(93deg,rgba(0,0,0,.22) 0 2px,transparent 2px 118px),
+    repeating-linear-gradient(0deg,rgba(255,220,170,.05) 0 3px,transparent 3px 9px),
+    linear-gradient(180deg,#6b4423,#54331a 40%,#40260f);
+  padding:10px 8px 26px;
+}
+html[data-theme="stredozem"] #app{
+  background:
+    radial-gradient(ellipse 220px 90px at 12% 8%,rgba(160,110,50,.28),transparent 70%),
+    radial-gradient(ellipse 260px 120px at 88% 92%,rgba(160,110,50,.30),transparent 70%),
+    radial-gradient(ellipse at center,transparent 58%,rgba(101,67,33,.38) 100%),
+    linear-gradient(180deg,#f6e8c8,#f0dcb2 55%,#e7cf9e);
+  border:2px solid #a67c3d;
+  border-radius:6px 22px 8px 26px/22px 8px 26px 10px;
+  box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 0 60px rgba(160,110,50,.35);
+  padding:20px 16px 34px;
+  min-height:calc(100dvh - 46px);
+}
+html[data-theme="stredozem"] header.top h1{
+  text-align:center;color:#4a2f14;
+}
+html[data-theme="stredozem"] header.top h1::before{content:"❦ "}
+html[data-theme="stredozem"] header.top h1::after{content:" ❦"}
+html[data-theme="stredozem"] .card,html[data-theme="stredozem"] .modal,
+html[data-theme="stredozem"] .settings-subcard{
+  background:linear-gradient(180deg,rgba(255,248,225,.75),rgba(243,229,195,.65));
+  border:2px solid #b8934f;
+}
+html[data-theme="stredozem"] .tab{
+  background:linear-gradient(180deg,#e9d3a1,#dcc084);
+  border-color:#a67c3d;color:#4a2f14;
+  border-radius:6px 14px 6px 14px;
+}
+html[data-theme="stredozem"] .tab.active{
+  background:linear-gradient(180deg,#d9a92e,#9a6b12);color:#fff8e6;
+}
+html[data-theme="stredozem"] .task{
+  background:rgba(255,248,225,.55);border-color:rgba(166,124,61,.65);
+}
+html[data-theme="stredozem"] .primary-btn{
+  background:linear-gradient(180deg,#7a4a21,#5b3413);color:#ffe9b8;
+  border:1.5px solid #c9a86a;border-radius:8px;
+}
+html[data-theme="stredozem"] .ghost-btn,html[data-theme="stredozem"] .small-btn,
+html[data-theme="stredozem"] .remaining-pill,html[data-theme="stredozem"] .icon-btn{
+  background:linear-gradient(180deg,#efe0ba,#e2c98f);border-color:#a67c3d;color:#4a2f14;
+}
+html[data-theme="stredozem"] input,html[data-theme="stredozem"] textarea,
+html[data-theme="stredozem"] select{
+  background:rgba(255,250,232,.8);border-color:#b8934f;color:#3d2c17;
+}
+html[data-theme="stredozem"] .group-title{color:#6d4c1e}
+html[data-theme="stredozem"] .group-title::after{
+  content:"";flex:1;border-top:1.5px solid rgba(166,124,61,.55);
+}
