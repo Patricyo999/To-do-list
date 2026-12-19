@@ -908,7 +908,7 @@ function openTaskModal(task) {
       '<button type="button" class="small-btn" id="task-due-clear">Bez termínu</button>' +
     "</div>" +
     '<div style="margin-top:14px">' +
-      '<label class="switch-row"><input type="checkbox" id="task-priority"' + (task.priority ? " checked" : "") + ""> " + starSvg(true) + " Prioritní úkol (nahoře)</label>" +
+      '<label class="switch-row"><input type="checkbox" id="task-priority"' + (task.priority ? " checked" : "") + ">" + starSvg(true) + " Prioritní úkol (nahoře)</label>" +
       '<label class="switch-row"><input type="checkbox" id="task-done"' + (task.done ? " checked" : "") + "> Hotovo</label>" +
     "</div>" +
     '<div class="modal-actions">' +
