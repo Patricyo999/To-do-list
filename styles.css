@@ -297,3 +297,33 @@ html[data-theme="pipboy"] .primary-btn{color:#061206;text-shadow:none}
 .theme-pipboy .preview{background:#0a1f0d}
 .theme-pipboy .preview i{background:rgba(51,255,102,.55)}
 .theme-pipboy .preview b{border-color:#33ff66;color:#33ff66}
+
+/* Vzhled Středozem jako z Pána prstenů */
+html[data-theme="stredozem"]{
+  --bg:#f3e5c3;--bg2:#e8d5ae;--surface:#fbf3dd;--surface2:#f1e2bd;
+  --text:#3d2c17;--muted:#7d6440;--border:#c9a86a;--danger:#9c2b1b;
+  --shadow:0 6px 24px rgba(101,67,33,.28);--radius:14px;
+}
+html[data-theme="stredozem"] body{
+  background:
+    radial-gradient(ellipse at center,transparent 55%,rgba(101,67,33,.35) 100%),
+    linear-gradient(180deg,#e8d5ae,#f3e5c3 240px);
+}
+html[data-theme="stredozem"] h1,html[data-theme="stredozem"] h2,html[data-theme="stredozem"] h3{
+  letter-spacing:.06em;font-variant:small-caps;
+}
+html[data-theme="stredozem"] .card,html[data-theme="stredozem"] .modal,
+html[data-theme="stredozem"] .settings-subcard{
+  border:2px solid #b8934f;
+  box-shadow:0 6px 24px rgba(101,67,33,.25),inset 0 0 0 3px rgba(184,147,79,.25);
+}
+html[data-theme="stredozem"] .tab.active{
+  background:linear-gradient(180deg,#d9a92e,#9a6b12);color:#fff8e6;
+}
+html[data-theme="stredozem"] .checkbox{border-radius:50%;border-color:#9a6b12}
+html[data-theme="stredozem"] .task.done .checkbox{
+  background:radial-gradient(circle,#f6d365 0%,#b8860b 70%);
+}
+.theme-stredozem .preview{background:#f3e5c3}
+.theme-stredozem .preview i{background:rgba(101,67,33,.4)}
+.theme-stredozem .preview b{border-color:#9a6b12;color:#9a6b12;border-radius:50%}
