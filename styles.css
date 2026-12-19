@@ -328,3 +328,5 @@ html[data-theme="stredozem"] .task.done .checkbox{
 .theme-stredozem .preview{background:#f3e5c3}
 .theme-stredozem .preview i{background:rgba(101,67,33,.4)}
 .theme-stredozem .preview b{border-color:#9a6b12;color:#9a6b12;border-radius:50%}
+
+.star-svg{width:20px;height:20px;vertical-align:-4px;flex:none}

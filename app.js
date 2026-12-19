@@ -332,6 +332,11 @@ function groupsFor(listId) {
   };
 }
 
+function starSvg(filled) {
+  // šesticípá hvězda kreslená jako tvar, ne znak Davidovy hvězdy
+  return '<svg class="star-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.0,1.5 14.5,7.7 21.1,6.8 17.0,12.0 21.1,17.2 14.5,16.3 12.0,22.5 9.5,16.3 2.9,17.3 7.0,12.0 2.9,6.7 9.5,7.7" fill="' +
+    (filled ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+}
 function taskRowHtml(task, opts) {
   opts = opts || {};
   let chips = "";
@@ -353,7 +358,7 @@ function taskRowHtml(task, opts) {
         (chips ? '<div class="chips">' + chips + "</div>" : "") +
       "</div>" +
       '<div class="task-actions">' +
-        '<button type="button" class="star-btn' + (task.priority ? " on" : "") + '" data-act="star" aria-label="Priorita" title="Priorita">' + (task.priority ? "✡" : "✡") + "</button>" +
+        '<button type="button" class="star-btn' + (task.priority ? " on" : "") + '" data-act="star" aria-label="Priorita" title="Priorita">' + starSvg(task.priority) + "</button>" +
         '<button type="button" class="edit-btn" data-act="edit" aria-label="Upravit úkol" title="Upravit">✏️</button>' +
       "</div>" +
     "</div>"
@@ -458,7 +463,7 @@ function listHtml(list) {
 
   html += '<form class="add-form" id="add-form">' +
     '<input type="text" id="add-title" placeholder="Nový úkol…" autocomplete="off" enterkeyhint="done">' +
-    '<button type="button" class="toggle-btn' + (addPriority ? " on" : "") + '" id="add-star" title="Priorita" aria-label="Priorita nového úkolu">' + (addPriority ? "✡" : "✡") + "</button>" +
+    '<button type="button" class="toggle-btn' + (addPriority ? " on" : "") + '" id="add-star" title="Priorita" aria-label="Priorita nového úkolu">' + starSvg(addPriority) + "</button>" +
     '<button type="button" class="toggle-btn cal' + (addDueOpen ? " on" : "") + '" id="add-cal" title="Datum a čas" aria-label="Datum a čas nového úkolu">📅</button>' +
     '<button type="submit" class="primary-btn">Přidat</button>' +
   "</form>";
@@ -471,7 +476,7 @@ function listHtml(list) {
     html += '<div class="empty-note">Zatím tu žádné úkoly nejsou.<br>Přidej první úkol výše. 🌱</div>';
   }
   if (g.priority.length) {
-    html += '<div class="group-title">✡ Prioritní</div><div class="task-list" data-group="priority">' +
+    html += '<div class="group-title">' + starSvg(true) + ' Prioritní</div><div class="task-list" data-group="priority">' +
       g.priority.map((t) => taskRowHtml(t, { draggable: true })).join("") + "</div>";
   }
   if (g.normal.length) {
@@ -497,7 +502,7 @@ function bindListView(list) {
     addPriority = !addPriority;
     const btn = document.getElementById("add-star");
     btn.classList.toggle("on", addPriority);
-    btn.textContent = addPriority ? "✡" : "✡";
+    btn.innerHTML = starSvg(addPriority);
     titleInput.focus();
   });
   document.getElementById("add-cal").addEventListener("click", () => {
@@ -903,7 +908,7 @@ function openTaskModal(task) {
       '<button type="button" class="small-btn" id="task-due-clear">Bez termínu</button>' +
     "</div>" +
     '<div style="margin-top:14px">' +
-      '<label class="switch-row"><input type="checkbox" id="task-priority"' + (task.priority ? " checked" : "") + "> ✡ Prioritní úkol (nahoře)</label>" +
+      '<label class="switch-row"><input type="checkbox" id="task-priority"' + (task.priority ? " checked" : "") + ""> " + starSvg(true) + " Prioritní úkol (nahoře)</label>" +
       '<label class="switch-row"><input type="checkbox" id="task-done"' + (task.done ? " checked" : "") + "> Hotovo</label>" +
     "</div>" +
     '<div class="modal-actions">' +
