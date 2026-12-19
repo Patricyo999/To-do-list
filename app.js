@@ -1111,13 +1111,13 @@ function openSettings() {
     { id: "cold", name: "Studený" }
   ];
   const FONT_SAMPLES = [
-    "Odpočívej 123",       // neděle
-    "Buď dobrý 123",       // pondělí
-    "Usměj se 123",        // úterý
-    "Máš na to 123",       // středa
-    "Buď laskavý 123",     // čtvrtek
-    "Dýchej zhluboka 123", // pátek
-    "Věř si 123"           // sobota
+    "Pomni, abys den sváteční světil 123", // neděle
+    "Buď dobrý/á 123",                    // pondělí
+    "Žíj dlouho a blaze 123",              // úterý
+    "Usměj se 123",                        // středa
+    "Ať Tě provází Síla 123",              // čtvrtek
+    "Já se vrátím 123",                    // pátek
+    "Následuj bílého králíka 123"          // sobota
   ];
   const customSamples = Array.isArray(state.settings.fontSamples) ? state.settings.fontSamples : [];
   const sampleForDay = (d) => (customSamples[d] && customSamples[d].trim()) || FONT_SAMPLES[d];
