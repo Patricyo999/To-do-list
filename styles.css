@@ -436,9 +436,3 @@ html[data-theme="pipboy"] .tab{color:#b3ffc0}
 html[data-theme="pipboy"] .tab.active{background:var(--tab-color);color:#fff}
 html[data-theme="pipboy"] .tab.active .count{color:rgba(255,255,255,.85)}
 
-/* Moje uložené vzhledy */
-.custom-theme-list{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
-.custom-theme-row{display:flex;align-items:center;gap:8px}
-.custom-theme-apply{flex:1;text-align:left;background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:11px 14px;font-weight:700}
-.custom-theme-row.active .custom-theme-apply{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
-.custom-theme-edit{background:var(--surface);border:2px dashed var(--accent);border-radius:13px;padding:13px 14px;margin:12px 0 4px}

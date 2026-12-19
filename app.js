@@ -4,7 +4,7 @@
 
 const STORAGE_KEY = "to-do-list-pwa-v1";
 const PRESET_COLORS = ["#e07a3f", "#d94f4f", "#e8a13a", "#7fb069", "#3d9970", "#2a7fbe", "#6c5ce7", "#c65d9e", "#8a6f63", "#546e7a"];
-const DEFAULT_SETTINGS = { theme: "warm", accent: "#e07a3f", background: null, readable: false, font: "system", fontSamples: null, textColor: null, cardColor: null, customThemes: [], activeCustomThemeId: null };
+const DEFAULT_SETTINGS = { theme: "warm", accent: "#e07a3f", background: null, readable: false, font: "system", fontSamples: null, textColor: null, cardColor: null };
 const MONTHS_CS = ["leden", "únor", "březen", "duben", "květen", "červen", "červenec", "srpen", "září", "říjen", "listopad", "prosinec"];
 const DAYS_CS = ["po", "út", "st", "čt", "pá", "so", "ne"];
 
@@ -1126,23 +1126,6 @@ function importBackupFile(file) {
 }
 
 /* ---------- Nastavení ---------- */
-const APPEARANCE_FIELDS = ["theme", "accent", "background", "cardColor", "textColor", "font", "readable"];
-function appearanceSnapshot() {
-  const snap = {};
-  APPEARANCE_FIELDS.forEach((f) => { snap[f] = state.settings[f]; });
-  return snap;
-}
-function applyAppearanceSnapshot(snap) {
-  APPEARANCE_FIELDS.forEach((f) => { state.settings[f] = snap[f]; });
-}
-function activeCustomTheme() {
-  return (state.settings.customThemes || []).find((t) => t.id === state.settings.activeCustomThemeId) || null;
-}
-function customThemeDirty() {
-  const t = activeCustomTheme();
-  if (!t) return false;
-  return JSON.stringify(appearanceSnapshot()) !== JSON.stringify(t.snapshot);
-}
 function openSettings() {
   const themes = [
     { id: "light", name: "Světlý" },
@@ -1172,25 +1155,6 @@ function openSettings() {
     '<button type="button" class="icon-btn" id="settings-toggle" aria-label="Zavřít nastavení" title="Zavřít nastavení">✕</button></div>' +
     '<div class="settings-section"><h3>🎨 Barvy</h3>' +
     '<div class="settings-subcard">' +
-      '<span class="field-label" style="margin-top:0">Moje uložené vzhledy</span>' +
-      ((state.settings.customThemes || []).length
-        ? '<div class="custom-theme-list">' + state.settings.customThemes.map((t) =>
-            '<div class="custom-theme-row' + (t.id === state.settings.activeCustomThemeId ? " active" : "") + '">' +
-              '<button type="button" class="custom-theme-apply" data-apply-theme="' + t.id + '">' + esc(t.name) + "</button>" +
-              '<button type="button" class="small-btn" data-rename-theme="' + t.id + '" aria-label="Přejmenovat vzhled ' + esc(t.name) + '">✏️</button>' +
-              '<button type="button" class="small-btn danger" data-delete-theme="' + t.id + '" aria-label="Smazat vzhled ' + esc(t.name) + '">🗑</button>' +
-            "</div>").join("") + "</div>"
-        : '<p class="hint" style="margin-top:0">Zatím žádný uložený vzhled nemáš. Nastav si barvy a písmo podle sebe a ulož si je pod vlastním názvem.</p>') +
-      (activeCustomTheme()
-        ? '<div class="custom-theme-edit"><strong>Upravuješ vzhled „' + esc(activeCustomTheme().name) + '“</strong>' +
-          '<p class="hint" style="margin:6px 0 0">Změň cokoli v barvách nebo písmu a pak změny ulož, nebo je zahoď.</p>' +
-          '<div class="btn-stack" style="margin-top:10px">' +
-            '<button type="button" class="primary-btn" id="custom-theme-save-changes">Uložit změny do vzhledu</button>' +
-            '<button type="button" class="ghost-btn" id="custom-theme-discard">Neuložit změny</button></div>' +
-          "</div>"
-        : "") +
-      '<div class="sample-row" style="margin-top:12px"><input type="text" id="custom-theme-name" placeholder="Název nového vzhledu…" autocomplete="off">' +
-      '<button type="button" class="small-btn" id="custom-theme-save" style="flex:none">Uložit současný vzhled</button></div>' +
       '<span class="field-label" style="margin-top:0">Základní vzhled</span>' +
       '<div class="theme-grid">' +
         themes.map((t) =>
@@ -1332,78 +1296,8 @@ function openSettings() {
     state.settings.readable = e.target.checked;
     save(); applyAppearance();
   });
-  modal.querySelector("#custom-theme-save").addEventListener("click", () => {
-    const name = modal.querySelector("#custom-theme-name").value.trim();
-    if (!name) { modal.querySelector("#custom-theme-name").focus(); toast("Vzhled potřebuje název."); return; }
-    if (!Array.isArray(state.settings.customThemes)) state.settings.customThemes = [];
-    const theme = { id: uid(), name: name, snapshot: appearanceSnapshot() };
-    state.settings.customThemes.push(theme);
-    state.settings.activeCustomThemeId = theme.id;
-    save(); openSettings(); toast("Vzhled „" + name + "“ uložen.");
-  });
-  modal.querySelectorAll("[data-apply-theme]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const theme = (state.settings.customThemes || []).find((t) => t.id === btn.dataset.applyTheme);
-      if (!theme) return;
-      applyAppearanceSnapshot(theme.snapshot);
-      state.settings.activeCustomThemeId = theme.id;
-      save(); applyAppearance(); openSettings();
-      toast("Vzhled „" + theme.name + "“ použit.");
-    });
-  });
-  modal.querySelectorAll("[data-rename-theme]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const theme = (state.settings.customThemes || []).find((t) => t.id === btn.dataset.renameTheme);
-      if (!theme) return;
-      const renameModal = openModal(
-        "<h2>Přejmenovat vzhled</h2>" +
-        '<label class="field-label" for="rename-theme-name">Název vzhledu</label>' +
-        '<input type="text" class="field" id="rename-theme-name" value="' + esc(theme.name) + '" autocomplete="off">' +
-        '<div class="modal-actions">' +
-          '<button type="button" class="ghost-btn" id="rename-theme-cancel">Zrušit</button>' +
-          '<button type="button" class="primary-btn" id="rename-theme-save">Uložit název</button>' +
-        "</div>"
-      );
-      renameModal.querySelector("#rename-theme-cancel").addEventListener("click", openSettings);
-      renameModal.querySelector("#rename-theme-save").addEventListener("click", () => {
-        const name = renameModal.querySelector("#rename-theme-name").value.trim();
-        if (!name) { renameModal.querySelector("#rename-theme-name").focus(); toast("Vzhled potřebuje název."); return; }
-        theme.name = name;
-        save(); openSettings(); toast("Vzhled přejmenován na „" + name + "“.");
-      });
-    });
-  });
-  modal.querySelectorAll("[data-delete-theme]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const theme = (state.settings.customThemes || []).find((t) => t.id === btn.dataset.deleteTheme);
-      if (!theme) return;
-      confirmModal("Smazat vzhled „" + theme.name + "“?",
-        "Uložený vzhled se smaže. Současné nastavení aplikace zůstane, jak je.",
-        "Smazat vzhled", () => {
-          state.settings.customThemes = state.settings.customThemes.filter((t) => t.id !== theme.id);
-          if (state.settings.activeCustomThemeId === theme.id) state.settings.activeCustomThemeId = null;
-          save(); openSettings(); toast("Vzhled smazán.");
-        }, true);
-    });
-  });
-  const saveChangesBtn = modal.querySelector("#custom-theme-save-changes");
-  if (saveChangesBtn) saveChangesBtn.addEventListener("click", () => {
-    const theme = activeCustomTheme();
-    if (!theme) return;
-    theme.snapshot = appearanceSnapshot();
-    save(); openSettings(); toast("Změny uloženy do vzhledu „" + theme.name + "“.");
-  });
-  const discardBtn = modal.querySelector("#custom-theme-discard");
-  if (discardBtn) discardBtn.addEventListener("click", () => {
-    const theme = activeCustomTheme();
-    if (!theme) return;
-    applyAppearanceSnapshot(theme.snapshot);
-    save(); applyAppearance(); openSettings();
-    toast("Změny neuloženy, vzhled je zpět jako uložený.");
-  });
   modal.querySelector("#reset-appearance").addEventListener("click", () => {
-    const savedThemes = state.settings.customThemes || [];
-    state.settings = Object.assign({}, DEFAULT_SETTINGS, { customThemes: savedThemes });
+    state.settings = Object.assign({}, DEFAULT_SETTINGS);
     save(); closeModal(); render(); toast("Vzhled vrácen na původní hřejivý.");
   });
   modal.querySelector("#backup-export").addEventListener("click", exportBackup);
