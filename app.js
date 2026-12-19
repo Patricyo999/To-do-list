@@ -1153,7 +1153,9 @@ function openSettings() {
     "</div></div>" +
     '<div class="settings-section"><h3>Písmo</h3>' +
     '<div class="settings-subcard">' +
-      '<span class="field-label" style="margin-top:0">Bezpatkové</span>' +
+      '<label class="switch-row readable-row" style="padding-top:0"><input type="checkbox" id="readable-text"' + (state.settings.readable ? " checked" : "") + '> Větší a vzdušnější písmo</label>' +
+      '<p class="hint" style="margin-top:0">Větší písmo a širší rozestupy mezi písmeny a řádky pomáhají lidem, kterým se hůř čte, například s dyslexií.</p>' +
+      '<span class="field-label">Bezpatkové</span>' +
       '<p class="hint" style="margin-top:0">Jednodušší tvary písmen, obvykle se čtou snáz i lidem s dyslexií.</p>' +
       '<div class="font-grid">' +
         FONTS.filter((f) => f.group === "sans").map(fontCard).join("") +
@@ -1170,8 +1172,6 @@ function openSettings() {
         return '<label class="sample-row"><span>' + dayNames[d] + '</span>' +
           '<input type="text" data-font-sample="' + d + '" value="' + esc(customSamples[d] || "") + '" placeholder="' + esc(FONT_SAMPLES[d]) + '" autocomplete="off"></label>';
       }).join("") +
-      '<label class="switch-row readable-row"><input type="checkbox" id="readable-text"' + (state.settings.readable ? " checked" : "") + '> Větší a vzdušnější písmo</label>' +
-      '<p class="hint" style="margin-bottom:0">Větší písmo a širší rozestupy mezi písmeny a řádky pomáhají lidem, kterým se hůř čte, například s dyslexií.</p>' +
     "</div></div>" +
     '<div class="settings-section"><h3>Záloha dat</h3>' +
       '<div class="btn-stack">' +
