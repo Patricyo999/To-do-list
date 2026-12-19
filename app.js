@@ -1119,10 +1119,10 @@ function importBackupFile(file) {
 /* ---------- Nastavení ---------- */
 function openSettings() {
   const themes = [
-    { id: "warm", name: "Hřejivý" },
     { id: "light", name: "Světlý" },
     { id: "dark", name: "Tmavý" },
-    { id: "cold", name: "Studený" },
+    { id: "warm", name: "Hřejivý" },
+    { id: "cold", name: "Chladivý" },
     { id: "pipboy", name: "Pip-Boy ☢" },
     { id: "stredozem", name: "Středozem 💍" }
   ];
