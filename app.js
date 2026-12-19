@@ -4,7 +4,7 @@
 
 const STORAGE_KEY = "to-do-list-pwa-v1";
 const PRESET_COLORS = ["#e07a3f", "#d94f4f", "#e8a13a", "#7fb069", "#3d9970", "#2a7fbe", "#6c5ce7", "#c65d9e", "#8a6f63", "#546e7a"];
-const DEFAULT_SETTINGS = { theme: "warm", accent: "#e07a3f", background: null, readable: false, font: "system", fontSamples: null, textColor: null };
+const DEFAULT_SETTINGS = { theme: "warm", accent: "#e07a3f", background: null, readable: false, font: "system", fontSamples: null, textColor: null, cardColor: null };
 const MONTHS_CS = ["leden", "únor", "březen", "duben", "květen", "červen", "červenec", "srpen", "září", "říjen", "listopad", "prosinec"];
 const DAYS_CS = ["po", "út", "st", "čt", "pá", "so", "ne"];
 
@@ -295,6 +295,13 @@ function applyAppearance() {
   document.documentElement.dataset.readable = state.settings.readable ? "true" : "false";
   if (state.settings.textColor) document.documentElement.style.setProperty("--text", state.settings.textColor);
   else document.documentElement.style.removeProperty("--text");
+  if (state.settings.cardColor) {
+    document.documentElement.style.setProperty("--surface", state.settings.cardColor);
+    document.documentElement.style.setProperty("--surface2", shadeHex(state.settings.cardColor, isDarkHex(state.settings.cardColor) ? 0.08 : -0.05));
+  } else {
+    document.documentElement.style.removeProperty("--surface");
+    document.documentElement.style.removeProperty("--surface2");
+  }
   const font = FONTS.find((f) => f.id === state.settings.font) || FONTS[0];
   if (state.settings.theme === "pipboy") {
     // Pip-Boy má vlastní zelenou a terminálové písmo, uložené volby se nemění
@@ -1162,6 +1169,11 @@ function openSettings() {
       '<div class="btn-stack" style="margin-top:10px">' +
         '<button type="button" class="ghost-btn" id="background-theme">Pozadí podle zvoleného vzhledu</button>' +
       "</div>" +
+      '<span class="field-label">Barva karet</span>' +
+      '<div id="card-color"></div>' +
+      '<div class="btn-stack" style="margin-top:10px">' +
+        '<button type="button" class="ghost-btn" id="card-color-theme">Barva karet podle vzhledu</button>' +
+      "</div>" +
       '<div class="btn-stack" style="margin-top:16px">' +
         '<button type="button" class="ghost-btn" id="reset-appearance">Vrátit původní vzhled</button>' +
       "</div>" +
@@ -1228,6 +1240,23 @@ function openSettings() {
     state.settings.background = null;
     save(); applyAppearance();
     toast("Pozadí je zpět podle zvoleného vzhledu.");
+  });
+  const cardPicker = buildColorPicker(
+    modal.querySelector("#card-color"),
+    state.settings.cardColor || "#fffaf1"
+  );
+  const cardBox = modal.querySelector("#card-color");
+  const applyCardColor = () => {
+    state.settings.cardColor = cardPicker.getColor();
+    save(); applyAppearance();
+  };
+  cardBox.addEventListener("pointerup", applyCardColor);
+  cardBox.addEventListener("input", applyCardColor);
+  cardBox.addEventListener("click", () => setTimeout(applyCardColor, 0));
+  modal.querySelector("#card-color-theme").addEventListener("click", () => {
+    state.settings.cardColor = null;
+    save(); applyAppearance();
+    toast("Barva karet je zpět podle vzhledu.");
   });
   modal.querySelectorAll("[data-theme]").forEach((btn) => {
     btn.addEventListener("click", () => {
