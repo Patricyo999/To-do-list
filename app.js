@@ -1183,11 +1183,10 @@ function openSettings() {
         : '<p class="hint" style="margin-top:0">Zatím žádný uložený vzhled nemáš. Nastav si barvy a písmo podle sebe a ulož si je pod vlastním názvem.</p>') +
       (activeCustomTheme()
         ? '<div class="custom-theme-edit"><strong>Upravuješ vzhled „' + esc(activeCustomTheme().name) + '“</strong>' +
-          (customThemeDirty()
-            ? '<div class="btn-stack" style="margin-top:10px">' +
-              '<button type="button" class="primary-btn" id="custom-theme-save-changes">Uložit změny do vzhledu</button>' +
-              '<button type="button" class="ghost-btn" id="custom-theme-discard">Neuložit změny</button></div>'
-            : '<p class="hint" style="margin:6px 0 0">Změň cokoli v barvách nebo písmu a pak změny ulož, nebo je zahoď.</p>') +
+          '<p class="hint" style="margin:6px 0 0">Změň cokoli v barvách nebo písmu a pak změny ulož, nebo je zahoď.</p>' +
+          '<div class="btn-stack" style="margin-top:10px">' +
+            '<button type="button" class="primary-btn" id="custom-theme-save-changes">Uložit změny do vzhledu</button>' +
+            '<button type="button" class="ghost-btn" id="custom-theme-discard">Neuložit změny</button></div>' +
           "</div>"
         : "") +
       '<div class="sample-row" style="margin-top:12px"><input type="text" id="custom-theme-name" placeholder="Název nového vzhledu…" autocomplete="off">' +
