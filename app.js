@@ -293,9 +293,9 @@ function isDarkHex(hex) {
 function applyAppearance() {
   document.documentElement.dataset.theme = state.settings.theme;
   document.documentElement.dataset.readable = state.settings.readable ? "true" : "false";
-  if (state.settings.textColor) document.documentElement.style.setProperty("--text", state.settings.textColor);
+  if (state.settings.textColor && state.settings.theme !== "pipboy") document.documentElement.style.setProperty("--text", state.settings.textColor);
   else document.documentElement.style.removeProperty("--text");
-  if (state.settings.cardColor) {
+  if (state.settings.cardColor && state.settings.theme !== "pipboy") {
     document.documentElement.style.setProperty("--surface", state.settings.cardColor);
     document.documentElement.style.setProperty("--surface2", shadeHex(state.settings.cardColor, isDarkHex(state.settings.cardColor) ? 0.08 : -0.05));
   } else {
@@ -315,7 +315,7 @@ function applyAppearance() {
   }
   document.documentElement.style.setProperty("--accent", state.settings.accent);
   const meta = document.querySelector('meta[name="theme-color"]');
-  const customBg = state.settings.background;
+  const customBg = state.settings.theme === "pipboy" ? null : state.settings.background;
   if (customBg) {
     document.documentElement.style.setProperty("--bg", customBg);
     document.documentElement.style.setProperty("--bg2", shadeHex(customBg, isDarkHex(customBg) ? 0.10 : -0.08));

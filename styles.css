@@ -388,3 +388,47 @@ html[data-theme="stredozem"] .group-title{color:#6d4c1e}
 html[data-theme="stredozem"] .group-title::after{
   content:"";flex:1;border-top:1.5px solid rgba(166,124,61,.55);
 }
+
+/* Pip-Boy: vše jen radioaktivní zelená, čitelnější */
+html[data-theme="pipboy"]{
+  --bg:#071407;--bg2:#0c2410;--surface:#123d18;--surface2:#174a1f;
+  --text:#b3ffc0;--muted:#79e58c;--border:#2b8a3e;--danger:#33ff66;
+}
+html[data-theme="pipboy"] body{
+  background:radial-gradient(ellipse at center,#0e2f13 0%,#071407 78%);
+  text-shadow:0 0 4px rgba(51,255,102,.35);
+  letter-spacing:.02em;
+}
+html[data-theme="pipboy"] body::before{
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px);
+}
+html[data-theme="pipboy"] .task-title{font-size:17.5px;line-height:1.45}
+html[data-theme="pipboy"] .dot{background:#33ff66 !important}
+html[data-theme="pipboy"] .tab{--tab-color:#33ff66 !important;color:#b3ffc0}
+html[data-theme="pipboy"] .tab.active{background:#33ff66;color:#061206}
+html[data-theme="pipboy"] .tab.active .count{color:#061206}
+html[data-theme="pipboy"] .star-btn.on{color:#33ff66}
+html[data-theme="pipboy"] .checkbox{border-color:#33ff66}
+html[data-theme="pipboy"] .task.done .checkbox{background:#33ff66;color:#061206}
+html[data-theme="pipboy"] .danger-btn,html[data-theme="pipboy"] .small-btn.danger,
+html[data-theme="pipboy"] .chip.overdue{
+  background:transparent !important;color:#33ff66 !important;border:1.5px solid #33ff66;
+}
+html[data-theme="pipboy"] .primary-btn{background:#33ff66;color:#061206}
+html[data-theme="pipboy"] .ghost-btn,html[data-theme="pipboy"] .small-btn,
+html[data-theme="pipboy"] .remaining-pill,html[data-theme="pipboy"] .icon-btn,
+html[data-theme="pipboy"] .toggle-btn{
+  background:#123d18;color:#b3ffc0;border-color:#2b8a3e;
+}
+html[data-theme="pipboy"] .toggle-btn.on{background:#33ff66;color:#061206}
+html[data-theme="pipboy"] input,html[data-theme="pipboy"] textarea,html[data-theme="pipboy"] select{
+  background:#0a2410;color:#b3ffc0;border-color:#2b8a3e;accent-color:#33ff66;
+}
+html[data-theme="pipboy"] .cal-dots i,html[data-theme="pipboy"] .cal-day .dots i{background:#33ff66 !important}
+html[data-theme="pipboy"] .preset{background:#123d18 !important;border-color:#2b8a3e}
+html[data-theme="pipboy"] .preset.selected{border-color:#33ff66}
+html[data-theme="pipboy"] .icon-btn,html[data-theme="pipboy"] .edit-btn,
+html[data-theme="pipboy"] .toggle-btn.cal{
+  filter:grayscale(1) sepia(1) hue-rotate(72deg) saturate(3.2) brightness(1.15);
+}
+html[data-theme="pipboy"] .toast,html[data-theme="pipboy"] #toast{background:#33ff66;color:#061206}
