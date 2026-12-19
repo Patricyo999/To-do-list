@@ -134,7 +134,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent)}
 .chip.list-chip .dot{width:9px;height:9px;border-radius:50%}
 .task-actions{display:flex;gap:2px;flex:none}
 .star-btn,.edit-btn{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--muted)}
-.star-btn.on{color:#f5a623}
+.star-btn{opacity:.45;font-size:20px}
+.star-btn.on{color:#f5a623;opacity:1}
 .star-btn:active,.edit-btn:active{background:var(--surface2)}
 .empty-note{color:var(--muted);text-align:center;padding:20px 10px;font-size:15px;line-height:1.5}
 
