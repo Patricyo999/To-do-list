@@ -4,7 +4,7 @@
 
 const STORAGE_KEY = "to-do-list-pwa-v1";
 const PRESET_COLORS = ["#e07a3f", "#d94f4f", "#e8a13a", "#7fb069", "#3d9970", "#2a7fbe", "#6c5ce7", "#c65d9e", "#8a6f63", "#546e7a"];
-const DEFAULT_SETTINGS = { theme: "warm", accent: "#e07a3f", background: null, readable: false, font: "system", fontSamples: null };
+const DEFAULT_SETTINGS = { theme: "warm", accent: "#e07a3f", background: null, readable: false, font: "system", fontSamples: null, textColor: null };
 const MONTHS_CS = ["leden", "únor", "březen", "duben", "květen", "červen", "červenec", "srpen", "září", "říjen", "listopad", "prosinec"];
 const DAYS_CS = ["po", "út", "st", "čt", "pá", "so", "ne"];
 
@@ -293,6 +293,8 @@ function isDarkHex(hex) {
 function applyAppearance() {
   document.documentElement.dataset.theme = state.settings.theme;
   document.documentElement.dataset.readable = state.settings.readable ? "true" : "false";
+  if (state.settings.textColor) document.documentElement.style.setProperty("--text", state.settings.textColor);
+  else document.documentElement.style.removeProperty("--text");
   const font = FONTS.find((f) => f.id === state.settings.font) || FONTS[0];
   if (state.settings.theme === "pipboy") {
     // Pip-Boy má vlastní zelenou a terminálové písmo, uložené volby se nemění
@@ -1169,6 +1171,11 @@ function openSettings() {
     '<div class="settings-subcard">' +
       '<label class="switch-row readable-row" style="padding-top:0"><input type="checkbox" id="readable-text"' + (state.settings.readable ? " checked" : "") + '> Větší a vzdušnější písmo</label>' +
       '<p class="hint" style="margin-top:0">Větší písmo a širší rozestupy mezi písmeny a řádky pomáhají lidem, kterým se hůř čte, například s dyslexií.</p>' +
+      '<span class="field-label">Barva písma</span>' +
+      '<div id="text-color"></div>' +
+      '<div class="btn-stack" style="margin-top:10px">' +
+        '<button type="button" class="ghost-btn" id="text-color-theme">Barva písma podle vzhledu</button>' +
+      "</div>" +
       '<span class="field-label">Bezpatkové</span>' +
       '<p class="hint" style="margin-top:0">Jednodušší tvary písmen, obvykle se čtou snáz i lidem s dyslexií.</p>' +
       '<div class="font-grid">' +
@@ -1229,6 +1236,23 @@ function openSettings() {
       modal.querySelectorAll("[data-theme]").forEach((b) =>
         b.classList.toggle("selected", b.dataset.theme === state.settings.theme));
     });
+  });
+  const textPicker = buildColorPicker(
+    modal.querySelector("#text-color"),
+    state.settings.textColor || "#43302a"
+  );
+  const textBox = modal.querySelector("#text-color");
+  const applyTextColor = () => {
+    state.settings.textColor = textPicker.getColor();
+    save(); applyAppearance();
+  };
+  textBox.addEventListener("pointerup", applyTextColor);
+  textBox.addEventListener("input", applyTextColor);
+  textBox.addEventListener("click", () => setTimeout(applyTextColor, 0));
+  modal.querySelector("#text-color-theme").addEventListener("click", () => {
+    state.settings.textColor = null;
+    save(); applyAppearance();
+    toast("Barva písma je zpět podle vzhledu.");
   });
   modal.querySelectorAll("[data-font]").forEach((btn) => {
     btn.addEventListener("click", () => {
