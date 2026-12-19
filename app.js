@@ -274,7 +274,7 @@ const FONTS = [
   { id: "baskerville", name: "Baskerville", group: "serif", stack: 'Baskerville,"Baskerville Old Face",Georgia,serif' },
   { id: "didot", name: "Didot", group: "serif", stack: 'Didot,"Bodoni MT","Playfair Display",serif' }
 ];
-const THEME_BG = { warm: "#f7e8d5", light: "#eceef2", dark: "#1e2026", cold: "#d9e9f4" };
+const THEME_BG = { warm: "#f7e8d5", light: "#eceef2", dark: "#1e2026", cold: "#d9e9f4", pipboy: "#0a1f0d" };
 function shadeHex(hex, percent) {
   const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ""));
   if (!m) return hex;
@@ -294,7 +294,13 @@ function applyAppearance() {
   document.documentElement.dataset.theme = state.settings.theme;
   document.documentElement.dataset.readable = state.settings.readable ? "true" : "false";
   const font = FONTS.find((f) => f.id === state.settings.font) || FONTS[0];
-  document.documentElement.style.setProperty("--font-family", font.stack);
+  if (state.settings.theme === "pipboy") {
+    // Pip-Boy má vlastní zelenou a terminálové písmo, uložené volby se nemění
+    document.documentElement.style.setProperty("--accent", "#33ff66");
+    document.documentElement.style.setProperty("--font-family", '"Courier New",Courier,monospace');
+  } else {
+    document.documentElement.style.setProperty("--font-family", font.stack);
+  }
   document.documentElement.style.setProperty("--accent", state.settings.accent);
   const meta = document.querySelector('meta[name="theme-color"]');
   const customBg = state.settings.background;
@@ -1108,7 +1114,8 @@ function openSettings() {
     { id: "warm", name: "Hřejivý" },
     { id: "light", name: "Světlý" },
     { id: "dark", name: "Tmavý" },
-    { id: "cold", name: "Studený" }
+    { id: "cold", name: "Studený" },
+    { id: "pipboy", name: "Pip-Boy ☢" }
   ];
   const FONT_SAMPLES = [
     "Pomni, abys den sváteční světil 123", // neděle

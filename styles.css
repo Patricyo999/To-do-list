@@ -270,3 +270,30 @@ html[data-readable="true"] .chip{font-size:13.5px}
 .sample-row span{flex:none;width:74px;font-weight:600;font-size:14.5px}
 .sample-row input{flex:1;min-width:0;padding:10px 12px;border:1.5px solid var(--border);border-radius:11px;background:var(--surface);font-size:15px;outline:none}
 .sample-row input:focus{border-color:var(--accent)}
+
+/* Pip-Boy vzhled jako z Falloutu */
+html[data-theme="pipboy"]{
+  --bg:#061206;--bg2:#0a1f0d;--surface:#0d2812;--surface2:#123318;
+  --text:#8dff9e;--muted:#57b368;--border:#1f6b2e;--danger:#ff5a4e;
+  --shadow:0 0 18px rgba(51,255,102,.25);--radius:8px;
+}
+html[data-theme="pipboy"] body{
+  background:radial-gradient(ellipse at center,#0d2b12 0%,#061206 75%);
+  text-shadow:0 0 6px rgba(51,255,102,.55);
+}
+html[data-theme="pipboy"] body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:999;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);
+}
+html[data-theme="pipboy"] h1,html[data-theme="pipboy"] h2,html[data-theme="pipboy"] h3{
+  text-transform:uppercase;letter-spacing:.08em;
+}
+html[data-theme="pipboy"] .card,html[data-theme="pipboy"] .tab,html[data-theme="pipboy"] .task,
+html[data-theme="pipboy"] .modal,html[data-theme="pipboy"] .settings-subcard{
+  border-color:#2b8a3e;box-shadow:0 0 14px rgba(51,255,102,.18),inset 0 0 24px rgba(51,255,102,.06);
+}
+html[data-theme="pipboy"] .tab.active{color:#061206;text-shadow:none}
+html[data-theme="pipboy"] .primary-btn{color:#061206;text-shadow:none}
+.theme-pipboy .preview{background:#0a1f0d}
+.theme-pipboy .preview i{background:rgba(51,255,102,.55)}
+.theme-pipboy .preview b{border-color:#33ff66;color:#33ff66}
