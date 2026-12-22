@@ -1,12 +1,12 @@
 :root{
   --accent:#e07a3f;
   --bg:#fdf3e3; --bg2:#f7e8d5; --surface:#fffaf1; --surface2:#fff3df;
-  --text:#43302a; --muted:#8a6f63; --border:#ecd9bf; --danger:#c0392b;
+  --text:#43302a; --muted:#83695e; --border:#ecd9bf; --danger:#c0392b;
   --shadow:0 6px 24px rgba(160,100,50,.16); --radius:18px;
 }
 html[data-theme="light"]{--bg:#f6f7f9;--bg2:#eceef2;--surface:#ffffff;--surface2:#f1f3f6;--text:#23272e;--muted:#6b7280;--border:#dde1e7;--shadow:0 6px 24px rgba(30,40,60,.12)}
 html[data-theme="dark"]{--bg:#17181c;--bg2:#1e2026;--surface:#23252c;--surface2:#2a2c34;--text:#f2f0ec;--muted:#a7a29a;--border:#383b44;--shadow:0 6px 24px rgba(0,0,0,.4)}
-html[data-theme="cold"]{--bg:#eaf2f8;--bg2:#d9e9f4;--surface:#f7fbfe;--surface2:#e3eff8;--text:#22384a;--muted:#5f7c92;--border:#c3d9ea;--shadow:0 6px 24px rgba(40,90,140,.16)}
+html[data-theme="cold"]{--bg:#eaf2f8;--bg2:#d9e9f4;--surface:#f7fbfe;--surface2:#e3eff8;--text:#22384a;--muted:#567185;--border:#c3d9ea;--shadow:0 6px 24px rgba(40,90,140,.16)}
 @media (prefers-color-scheme:dark){
   html[data-theme="warm"]{--bg:#241a16;--bg2:#2d201b;--surface:#33261f;--surface2:#3d2d24;--text:#f6e9dc;--muted:#c2a892;--border:#4d382c;--shadow:0 6px 24px rgba(0,0,0,.45)}
   html[data-theme="cold"]{--bg:#141e28;--bg2:#1a2836;--surface:#1f3042;--surface2:#263b50;--text:#e6f1f9;--muted:#9db8cc;--border:#33506b;--shadow:0 6px 24px rgba(0,0,0,.45)}
@@ -302,7 +302,7 @@ html[data-theme="pipboy"] .primary-btn{color:#061206;text-shadow:none}
 /* Vzhled Středozem jako z Pána prstenů */
 html[data-theme="stredozem"]{
   --bg:#f3e5c3;--bg2:#e8d5ae;--surface:#fbf3dd;--surface2:#f1e2bd;
-  --text:#3d2c17;--muted:#7d6440;--border:#c9a86a;--danger:#9c2b1b;
+  --text:#3d2c17;--muted:#7c633f;--border:#c9a86a;--danger:#9c2b1b;
   --shadow:0 6px 24px rgba(101,67,33,.28);--radius:14px;
 }
 html[data-theme="stredozem"] body{
