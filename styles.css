@@ -436,3 +436,10 @@ html[data-theme="pipboy"] .tab{color:#b3ffc0}
 html[data-theme="pipboy"] .tab.active{background:var(--tab-color);color:#fff}
 html[data-theme="pipboy"] .tab.active .count{color:rgba(255,255,255,.85)}
 
+
+/* Klepací plochy aspoň 44 px pro prst */
+.star-btn,.edit-btn{width:44px;height:44px}
+.icon-btn{width:44px;height:44px}
+.preset{width:44px;height:44px}
+.handle{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;margin:-6px -8px -6px -10px}
+.tab-handle{min-width:34px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;margin:-10px -4px -10px -10px}
